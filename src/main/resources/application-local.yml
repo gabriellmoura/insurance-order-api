@@ -1,0 +1,31 @@
+spring:
+    application:
+        name: payments
+    datasource:
+        driverClassName: org.h2.Driver
+        password: password
+        url: jdbc:h2:mem:ensurance
+        username: sa
+    h2:
+        console:
+            enabled: true
+            path: /h2-console
+    jpa:
+        database-platform: org.hibernate.dialect.H2Dialect
+        defer-datasource-initialization: true
+        generate-ddl: true
+        hibernate:
+            ddl-auto: create
+
+management:
+    endpoint:
+        health:
+            group:
+                custom:
+                    show-components: always
+                    show-details: always
+
+api:
+    base-uri: http://localhost:8081
+    endpoints:
+        fraud: /api/v1/fraud/analysis/{id}

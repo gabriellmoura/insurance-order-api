@@ -1,0 +1,54 @@
+version: "3.9"
+
+services:
+
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    container_name: acme-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"   # Management UI
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - acme-net
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: acme-insurance-order-service
+    ports:
+      - "8080:8080"
+    environment:
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USER: guest
+      RABBITMQ_PASS: guest
+      FRAUD_SERVICE_URL: http://wiremock:9090
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - acme-net
+
+  wiremock:
+    image: wiremock/wiremock:3.12.1
+    container_name: acme-wiremock
+    ports:
+      - "9090:9090"
+    command: ["--port", "9090", "--verbose"]
+    volumes:
+      - ./wiremock:/home/wiremock
+    networks:
+      - acme-net
+
+networks:
+  acme-net:
+    driver: bridge

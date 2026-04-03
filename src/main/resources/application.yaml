@@ -1,0 +1,42 @@
+spring:
+  application:
+    name: order
+    datasource:
+      url: jdbc:mysql://${DATABASE_URL}
+      username: ${USERNAME}
+      password: ${PASSWORD}
+      driver-class-name: com.mysql.cj.jdbc.Driver
+    jpa:
+      database-platform: org.hibernate.dialect.H2Dialect
+      defer-datasource-initialization: true
+      generate-ddl: true
+      hibernate:
+        ddl-auto: create
+
+management:
+  endpoint:
+    health:
+      group:
+        custom:
+          show-components: always
+          show-details: always
+
+api:
+  base-uri: ${BASE_URI}
+  clients:
+    fraud: /fraudByCustomer
+
+acme:
+  rabbitmq:
+    exchange: acme.insurance.exchange
+    queues:
+      orders-out: acme.orders.out
+      payment-in: acme.payments.in
+      subscription-in: acme.subscription.in
+    routing-keys:
+      order-received: order.received
+      order-validated: order.validated
+      order-pending: order.pending
+      order-approved: order.approved
+      order-rejected: order.rejected
+      order-cancelled: order.cancelled
